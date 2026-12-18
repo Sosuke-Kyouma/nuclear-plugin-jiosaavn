@@ -13,6 +13,10 @@
   "nuclear": {
     "displayName": "JioSaavn",
     "category": "streaming",
-    "categories": ["streaming", "metadata", "lyrics", "playlists", "dashboard", "discovery"]
+    "categories": ["streaming", "metadata", "lyrics", "playlists", "dashboard", "discovery"],
+    "icon": {
+      "type": "link",
+      "link": "https://raw.githubusercontent.com/Sosuke-Kyouma/nuclear-plugin-jiosaavn/refs/heads/main/icon.png"
+    }
   }
 }
