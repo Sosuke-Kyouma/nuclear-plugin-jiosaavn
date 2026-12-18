@@ -49,9 +49,7 @@ Metadata, Lyrics, Playlist import, Dashboard, and Discovery.
 
 ## Plugin Repository
 
-Install directly from the Nuclear Plugin Store. 
-
-Alternatively, you can manually install the latest release from [nuclear-plugin-jiosaavn](https://github.com/Sosuke-Kyouma/nuclear-plugin-jiosaavn).
+You can manually install the latest release from [nuclear-plugin-jiosaavn](https://github.com/Sosuke-Kyouma/nuclear-plugin-jiosaavn).
 
 For issues and feature requests, visit [the issue tracker](https://github.com/Sosuke-Kyouma/nuclear-plugin-jiosaavn/issues).
 
