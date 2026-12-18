@@ -54,3 +54,7 @@ Install directly from the Nuclear Plugin Store.
 Alternatively, you can manually install the latest release from [nuclear-plugin-jiosaavn](https://github.com/yourusername/nuclear-plugin-jiosaavn).
 
 For issues and feature requests, visit [the issue tracker](https://github.com/yourusername/nuclear-plugin-jiosaavn/issues).
+
+> **Disclaimer:** Unofficial plugin. Not affiliated with, endorsed by, or
+> sponsored by JioSaavn. It uses JioSaavn's undocumented internal web APIs,
+> which may change or break without notice.
