@@ -45,6 +45,8 @@ const settingUnsubs: Array<() => void> = [];
 let pluginEnabled = false;
 let enabling = false;
 let enableGeneration = 0;
+let lyricsEnabled = false;
+let lyricsRegistered = false;
 
 // Transient failures (5xx, network, timeouts) may succeed on a retry or on
 // the next bitrate rung; definitive failures (4xx, invalid payloads) will
@@ -1462,6 +1464,7 @@ const lyricsProvider: LyricsProvider = {
   name: 'JioSaavn',
 
   async getLyrics(track: Track) {
+    if (!lyricsEnabled) return undefined;
     const songId = pairedSaavnSongId(track);
     if (songId) {
       return fetchLyricsById(songId);
@@ -1940,6 +1943,19 @@ const discoveryProvider: DiscoveryProvider = {
   },
 };
 
+function syncLyricsProvider() {
+  if (!api) return;
+  if (lyricsEnabled && !lyricsRegistered) {
+    api.Providers.register(lyricsProvider);
+    lyricsRegistered = true;
+    api.Logger.info('JioSaavn lyrics enabled');
+  } else if (!lyricsEnabled && lyricsRegistered) {
+    api.Providers.unregister(LYRICS_ID);
+    lyricsRegistered = false;
+    api.Logger.info('JioSaavn lyrics disabled');
+  }
+}
+
 function syncDiscoveryProviders() {
   if (!api) return;
   const shouldRegister = dashboardDiscoveryEnabled;
@@ -2083,12 +2099,16 @@ const provider: StreamingProvider = {
       try {
         const { auth_url } = await authToken(enc, param);
         if (!auth_url) continue;
+        const pathname = new URL(auth_url).pathname;
+        // Label by the file actually returned (…_320/_160/_96.mp4): Saavn may
+        // clamp a rung down to a lower tier than the one requested.
+        const actualKbps = Number(/_(\d+)\.mp4$/.exec(pathname)?.[1]) || kbps;
         return {
-          url: `https://aac.saavncdn.com${new URL(auth_url).pathname}`,
+          url: `https://aac.saavncdn.com${pathname}`,
           protocol: 'https',
           codec: 'mp4a.40.2',
-          bitrateKbps: kbps,
-          qualityLabel: `${kbps}kbps`,
+          bitrateKbps: actualKbps,
+          qualityLabel: `${actualKbps}kbps`,
           durationMs: candidate.durationMs,
           source: candidate.source,
         };
@@ -2154,6 +2174,15 @@ const plugin: NuclearPlugin = {
         default: false,
         widget: { type: 'toggle' },
       },
+      {
+        id: 'lyrics',
+        title: 'Lyrics',
+        description: 'Default off to cut unnecessary process',
+        category: 'JioSaavn',
+        kind: 'boolean',
+        default: false,
+        widget: { type: 'toggle' },
+      },
     ]);
   },
   async onEnable(a: NuclearPluginAPI) {
@@ -2163,13 +2192,15 @@ const plugin: NuclearPlugin = {
     try {
       settingUnsubs.splice(0).forEach((unsubscribe) => unsubscribe());
       api = a;
-      const [quality, enabled] = await Promise.all([
+      const [quality, enabled, lyrics] = await Promise.all([
         a.Settings.get<string>('quality'),
         a.Settings.get<boolean>('dashboardDiscovery'),
+        a.Settings.get<boolean>('lyrics'),
       ]);
       if (generation !== enableGeneration) return;
       preferredQuality = normalizeQuality(quality);
       dashboardDiscoveryEnabled = normalizeEnabled(enabled);
+      lyricsEnabled = lyrics === true;
       // Safe to reset without unregistering: the provider registry overwrites
       // by id, and onDisable unregisters both dashboard/discovery ids.
       discoveryProvidersRegistered = false;
@@ -2181,12 +2212,16 @@ const plugin: NuclearPlugin = {
           dashboardDiscoveryEnabled = normalizeEnabled(value);
           syncDiscoveryProviders();
         }),
+        a.Settings.subscribe<boolean>('lyrics', (value) => {
+          lyricsEnabled = value === true;
+          syncLyricsProvider();
+        }),
       );
       a.Providers.register(provider);
       a.Providers.register(metadataProvider);
-      a.Providers.register(lyricsProvider);
       a.Providers.register(playlistProvider);
       syncDiscoveryProviders();
+      syncLyricsProvider();
       pluginEnabled = true;
     } finally {
       enabling = false;
@@ -2195,6 +2230,7 @@ const plugin: NuclearPlugin = {
   onDisable(a: NuclearPluginAPI) {
     enableGeneration++;
     pluginEnabled = false;
+    lyricsEnabled = false;
     a.Providers.unregister(ID);
     a.Providers.unregister(META_ID);
     a.Providers.unregister(LYRICS_ID);
@@ -2202,6 +2238,7 @@ const plugin: NuclearPlugin = {
     a.Providers.unregister(DASHBOARD_ID);
     a.Providers.unregister(DISCOVERY_ID);
     discoveryProvidersRegistered = false;
+    lyricsRegistered = false;
     settingUnsubs.splice(0).forEach((unsubscribe) => unsubscribe());
     ytItemGeneration.clear();
   },
