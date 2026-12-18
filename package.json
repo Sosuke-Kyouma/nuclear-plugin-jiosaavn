@@ -1,0 +1,18 @@
+{
+  "name": "nuclear-plugin-jiosaavn",
+  "version": "0.1.0",
+  "description": "High-quality (up to 320 kbps) streaming from JioSaavn with fast resolution and YouTube fallback. Includes metadata search, album/artist pages, lyrics, playlist import, dashboard, and discovery.",
+  "author": "Sosuke Kyouma",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sosuke-Kyouma/nuclear-plugin-jiosaavn"
+  },
+  "bugs": { "url": "https://github.com/Sosuke-Kyouma/nuclear-plugin-jiosaavn/issues" },
+  "main": "index.ts",
+  "nuclear": {
+    "displayName": "JioSaavn",
+    "category": "streaming",
+    "categories": ["streaming", "metadata", "lyrics", "playlists", "dashboard", "discovery"]
+  }
+}
